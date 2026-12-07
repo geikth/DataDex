@@ -1,0 +1,42 @@
+# ==============================
+# Go - Compilation
+# ==============================
+/datadex
+*.exe
+*.out
+*.test
+*.prof
+
+# ==============================
+# Variables d'environnement
+# ==============================
+.env
+.env.*
+!.env.example
+
+# ==============================
+# Favoris - Données utilisateur
+# ==============================
+/data/favorites.json
+
+# ==============================
+# IDE et éditeurs
+# ==============================
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# ==============================
+# macOS
+# ==============================
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# ==============================
+# Logs et fichiers temporaires
+# ==============================
+*.log
+tmp/
+temp/
