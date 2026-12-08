@@ -1,0 +1,27 @@
+{{define "layout"}}<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{.Title}} – DataDex</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <header>
+    <a class="logo" href="/">DataDex</a>
+    <nav>
+      <a href="/">Accueil</a>
+      <a href="/anime">Collection</a>
+      <a href="/search">Recherche</a>
+      <a href="/favorites">Favoris</a>
+    </nav>
+  </header>
+  <main>
+    {{template "content" .}}
+  </main>
+  <footer>
+    <p>DataDex – projet Ynov · Données : MyAnimeList API v2</p>
+  </footer>
+</body>
+</html>
+{{end}}

@@ -1,0 +1,24 @@
+{{define "content"}}
+<section class="hero">
+  <h1>DataDex</h1>
+  <p>Explore les animes avec des classements, filtres et des fiches détaillées</p>
+  <a class="btn" href="/anime">Explorer la collection</a>
+</section>
+
+{{if .Data.Top}}
+<h2>À découvrir</h2>
+<div class="grid">
+  {{range .Data.Top}}
+  <article class="card">
+    <a href="/anime/{{.ID}}">
+      {{if .MainPicture.Medium}}<img src="{{.MainPicture.Medium}}" alt="Affiche de {{.Title}}" loading="lazy">{{end}}
+    </a>
+    <div class="card-body">
+      <h3><a href="/anime/{{.ID}}">{{.Title}}</a></h3>
+      <p class="muted">{{if .Mean}}★ {{printf "%.2f" .Mean}}{{else}}N/A{{end}}</p>
+    </div>
+  </article>
+  {{end}}
+</div>
+{{end}}
+{{end}}
