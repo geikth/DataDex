@@ -1,0 +1,25 @@
+{{define "content"}}
+<h1>Mes favoris</h1>
+{{if .Data.Items}}
+<div class="grid">
+  {{range .Data.Items}}
+  <article class="card">
+    <a href="/anime/{{.ID}}">
+      {{if .MainPicture.Medium}}<img src="{{.MainPicture.Medium}}" alt="Affiche de {{.Title}}" loading="lazy">{{end}}
+    </a>
+    <div class="card-body">
+      <h3><a href="/anime/{{.ID}}">{{.Title}}</a></h3>
+      <p class="muted">{{upper .MediaType}} · {{if .Mean}}★ {{printf "%.2f" .Mean}}{{else}}N/A{{end}}</p>
+      <form method="post" action="/favorites/remove">
+        <input type="hidden" name="id" value="{{.ID}}">
+        <input type="hidden" name="next" value="/favorites">
+        <button class="btn small danger" type="submit">Retirer</button>
+      </form>
+    </div>
+  </article>
+  {{end}}
+</div>
+{{else}}
+<p class="empty">Aucun favori <a href="/anime">Parcourir la collection</a></p>
+{{end}}
+{{end}}
