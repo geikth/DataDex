@@ -51,7 +51,11 @@ func (c *Client) request(url string, result interface{}) error {
 	// Vérifie le code HTTP retourné par l'API.
 	if resp.StatusCode != http.StatusOK {
 		body, _ := io.ReadAll(resp.Body)
-		return fmt.Errorf("MAL a retourné le statut %d : %s", resp.StatusCode, strings.TrimSpace(string(body)))
+
+		return &APIError{
+			StatusCode: resp.StatusCode,
+			Message:    strings.TrimSpace(string(body)),
+		}
 	}
 
 	// Décode la réponse JSON dans la structure demandée.
@@ -87,4 +91,15 @@ func (c *Client) Details(id int) (*Anime, error) {
 	}
 
 	return &anime, nil
+}
+
+// APIError représente une erreur retournée par MyAnimeList.
+type APIError struct {
+	StatusCode int
+	Message    string
+}
+
+// Error retourne le message de l'erreur.
+func (e *APIError) Error() string {
+	return fmt.Sprintf("MAL a retourné le statut %d : %s", e.StatusCode, e.Message)
 }
