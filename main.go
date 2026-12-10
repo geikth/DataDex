@@ -18,7 +18,7 @@ func main() {
 	client, err := api.NewClient(clientID)
 	if err != nil {
 		log.Fatal("client API : ", err)
-}
+	}
 
 	h := handler.NewHandler(client)
 	if err := h.LoadTemplates(); err != nil {
@@ -26,6 +26,10 @@ func main() {
 	}
 
 	mux := http.NewServeMux()
+
+	// Sert les fichiers CSS depuis le dossier static.
+	mux.Handle("/css/", http.StripPrefix("/css/", http.FileServer(http.Dir("static"))))
+
 	h.RegisterRoutes(mux)
 
 	log.Println("DataDex démarré sur http://localhost:8080")
