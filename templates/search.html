@@ -1,0 +1,16 @@
+{{define "content"}}
+<h1>Recherche</h1>
+{{with .Data}}
+<form class="searchbar" method="get" action="/search">
+  <input type="search" name="q" value="{{.Query}}" placeholder="Titre de l'anime…" autofocus>
+  <button class="btn" type="submit">Rechercher</button>
+</form>
+
+{{if .Query}}
+<p>Résultats pour « {{.Query}} »</p>
+{{template "list" .}}
+{{else}}
+<p class="muted">Tape un titre pour lancer une recherche</p>
+{{end}}
+{{end}}
+{{end}}
