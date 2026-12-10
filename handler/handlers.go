@@ -8,12 +8,15 @@ import (
 	"net/http"
 	"strconv"
 	"strings"
+	"sync"
 )
 
 // Handler regroupe les éléments nécessaires pour gérer les pages du site.
 type Handler struct {
-	apiClient *api.Client
-	templates map[string]*template.Template
+	apiClient   *api.Client
+	templates   map[string]*template.Template
+	favorites   map[int]bool
+	favoritesMu sync.RWMutex
 }
 
 // PageData contient les informations communes à toutes les pages.
@@ -72,9 +75,24 @@ func (d ListData) PageURL(page int) string {
 
 // NewHandler crée un nouveau gestionnaire de pages.
 func NewHandler(apiClient *api.Client) *Handler {
-	return &Handler{
+	h := &Handler{
 		apiClient: apiClient,
+		favorites: make(map[int]bool),
 	}
+
+	// Charge les favoris enregistrés dans le fichier JSON.
+	favoris, err := LoadFavorites()
+	if err != nil {
+		fmt.Printf("Erreur lors du chargement des favoris : %v\n", err)
+		return h
+	}
+
+	// Transforme la liste des identifiants en map.
+	for _, id := range favoris {
+		h.favorites[id] = true
+	}
+
+	return h
 }
 
 // LoadTemplates charge les fichiers HTML séparément pour chaque page.
@@ -234,7 +252,7 @@ func (h *Handler) Collection(w http.ResponseWriter, r *http.Request) {
 		TotalPages:     1,
 		Page:           1,
 		Items:          animes,
-		Favorites:      make(map[int]bool),
+		Favorites:      h.favoritesSnapshot(),
 		CurrentURL:     r.URL.RequestURI(),
 		Pages:          []int{1},
 	}
@@ -292,7 +310,7 @@ func (h *Handler) Details(w http.ResponseWriter, r *http.Request) {
 		Title: anime.Title,
 		Data: DetailData{
 			Anime:      *anime,
-			IsFavorite: false,
+			IsFavorite: h.favoritesSnapshot()[anime.ID],
 			CurrentURL: r.URL.RequestURI(),
 		},
 	}
@@ -316,5 +334,11 @@ func (h *Handler) RegisterRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /{$}", h.Home)
 	mux.HandleFunc("GET /anime", h.Collection)
 	mux.HandleFunc("GET /anime/{id}", h.Details)
+	mux.HandleFunc("GET /favorites", h.Favorites)
+
+	// Routes pour gérer les favoris.
+	mux.HandleFunc("POST /favorites/add", h.AddFavorite)
+	mux.HandleFunc("POST /favorites/remove", h.RemoveFavorite)
+
 	mux.HandleFunc("/", h.NotFound)
 }
