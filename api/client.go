@@ -77,8 +77,7 @@ func (c *Client) Details(id int) (*Anime, error) {
 
 	// Construit l'URL de l'API avec les champs souhaités.
 	url := fmt.Sprintf(
-		"%s/anime/%d?fields=alternative_titles,start_date,synopsis,mean,rank,popularity,media_type,status,num_episodes,source,rating,genres,studios",
-		baseURL,
+		"%s/anime/%d?fields=main_picture,alternative_titles,start_date,synopsis,mean,rank,popularity,media_type,status,num_episodes,source,rating,genres,studios", baseURL,
 		id,
 	)
 
@@ -91,6 +90,34 @@ func (c *Client) Details(id int) (*Anime, error) {
 	}
 
 	return &anime, nil
+}
+
+// Ranking récupère les animes du classement général de MAL.
+func (c *Client) Ranking() ([]Anime, error) {
+
+	// Construit l'URL pour récupérer les 100 premiers animes.
+	url := fmt.Sprintf(
+		"%s/anime/ranking?ranking_type=all&limit=100&fields=main_picture,alternative_titles,start_date,synopsis,mean,rank,popularity,media_type,status,num_episodes,source,rating,genres,studios",
+		baseURL,
+	)
+
+	// Prépare la structure qui recevra la réponse JSON.
+	var response listResponse
+
+	// Effectue la requête vers MyAnimeList.
+	if err := c.request(url, &response); err != nil {
+		return nil, err
+	}
+
+	// Prépare une liste pour stocker les animes.
+	animes := make([]Anime, 0, len(response.Data))
+
+	// Parcourt les résultats reçus.
+	for _, element := range response.Data {
+		animes = append(animes, element.Node)
+	}
+
+	return animes, nil
 }
 
 // APIError représente une erreur retournée par MyAnimeList.

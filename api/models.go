@@ -40,7 +40,7 @@ type Studio struct {
 	Name string `json:"name"`
 }
 
-// Chaque anime est dans dans un objet node
+// Chaque anime est contenu dans un objet node
 type listResponse struct {
 	Data []struct {
 		Node Anime `json:"node"`
