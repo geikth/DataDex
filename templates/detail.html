@@ -1,0 +1,38 @@
+{{define "content"}}
+{{$d := .Data}}
+{{with $d.Anime}}
+<article class="detail">
+  {{if .MainPicture.Large}}<img src="{{.MainPicture.Large}}" alt="Affiche de {{.Title}}">{{end}}
+  <div>
+    <h1>{{.Title}}</h1>
+    {{if .AlternativeTitles.En}}<p class="sub">{{.AlternativeTitles.En}}</p>{{end}}
+
+    <ul class="meta">
+      <li>Note : {{if .Mean}}{{printf "%.2f" .Mean}}{{else}}N/A{{end}}</li>
+      <li>Rang : {{if .Rank}}#{{.Rank}}{{else}}N/A{{end}}</li>
+      <li>Type : {{upper .MediaType}}</li>
+      <li>Statut : {{status .Status}}</li>
+      <li>Épisodes : {{if .NumEpisodes}}{{.NumEpisodes}}{{else}}?{{end}}</li>
+      <li>Début : {{if .StartDate}}{{.StartDate}}{{else}}?{{end}}</li>
+    </ul>
+
+    <p>{{range .Genres}}<a class="tag" href="/anime?genre={{.Name}}">{{.Name}}</a> {{end}}</p>
+    {{if .Synopsis}}<p>{{.Synopsis}}</p>{{end}}
+
+    {{if $d.IsFavorite}}
+    <form method="post" action="/favorites/remove">
+      <input type="hidden" name="id" value="{{.ID}}">
+      <input type="hidden" name="next" value="{{$d.CurrentURL}}">
+      <button class="btn danger" type="submit">Retirer des fav</button>
+    </form>
+    {{else}}
+    <form method="post" action="/favorites/add">
+      <input type="hidden" name="id" value="{{.ID}}">
+      <input type="hidden" name="next" value="{{$d.CurrentURL}}">
+      <button class="btn" type="submit">♥ Ajouter aux fav</button>
+    </form>
+    {{end}}
+  </div>
+</article>
+{{end}}
+{{end}}
