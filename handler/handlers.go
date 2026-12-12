@@ -333,6 +333,7 @@ func (h *Handler) ServerError(w http.ResponseWriter, r *http.Request) {
 func (h *Handler) RegisterRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /{$}", h.Home)
 	mux.HandleFunc("GET /anime", h.Collection)
+	mux.HandleFunc("GET /search", h.Search)
 	mux.HandleFunc("GET /anime/{id}", h.Details)
 	mux.HandleFunc("GET /favorites", h.Favorites)
 
