@@ -96,8 +96,8 @@ DataDex/
 ├── static/
 │   └── style.css
 ├── data/
-│   └── favorites.json   (créé automatiquement)
+│   └── favorites.json  
 └── README.md
 ```
 
-Projet réalisé en groupe : (noms des membres)
+Projet réalisé en groupe : Antoine Sanchez et Bryan Foka
