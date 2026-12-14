@@ -239,19 +239,37 @@ func (h *Handler) Collection(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// Récupère les choix envoyés par le formulaire.
+	genre := r.URL.Query().Get("genre")
+	mediaType := r.URL.Query().Get("type")
+	status := r.URL.Query().Get("status")
+
+	// Prépare les listes complètes pour les menus déroulants.
+	genresDisponibles := GetAvailableGenres(animes)
+	typesDisponibles := GetAvailableTypes(animes)
+	statutsDisponibles := GetAvailableStatuses(animes)
+
+	// Applique les trois filtres successivement.
+	animesFiltres := FilterByGenre(animes, genre)
+	animesFiltres = FilterByType(animesFiltres, mediaType)
+	animesFiltres = FilterByStatus(animesFiltres, status)
+
 	// Prépare les données nécessaires au template list.html.
 	dataListe := ListData{
 		BasePath:       "/anime",
-		Genres:         []string{},
-		MediaTypes:     []SelectOption{},
-		Statuses:       []SelectOption{},
+		Genres:         genresDisponibles,
+		Genre:          genre,
+		MediaTypes:     typesDisponibles,
+		MediaType:      mediaType,
+		Statuses:       statutsDisponibles,
+		Status:         status,
 		PerPageOptions: []int{10, 20, 50, 100},
 		PerPage:        20,
 		ResetURL:       "/anime",
-		Total:          len(animes),
+		Total:          len(animesFiltres),
 		TotalPages:     1,
 		Page:           1,
-		Items:          animes,
+		Items:          animesFiltres,
 		Favorites:      h.favoritesSnapshot(),
 		CurrentURL:     r.URL.RequestURI(),
 		Pages:          []int{1},
