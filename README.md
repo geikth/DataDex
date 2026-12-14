@@ -100,4 +100,4 @@ DataDex/
 └── README.md
 ```
 
-Projet réalisé en groupe : (noms des membres)
+Projet réalisé en groupe : Antoine Sanchez et Bryan Foka
