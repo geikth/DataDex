@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"html/template"
 	"net/http"
+	"net/url"
 	"strconv"
 	"strings"
 	"sync"
@@ -70,7 +71,31 @@ type ListData struct {
 
 // PageURL construit l'URL d'une page de résultats.
 func (d ListData) PageURL(page int) string {
-	return fmt.Sprintf("%s?page=%d", d.BasePath, page)
+
+	// Prépare les paramètres de l'URL.
+	params := url.Values{}
+
+	// Conserve les filtres sélectionnés.
+	if d.Genre != "" {
+		params.Set("genre", d.Genre)
+	}
+
+	if d.MediaType != "" {
+		params.Set("type", d.MediaType)
+	}
+
+	if d.Status != "" {
+		params.Set("status", d.Status)
+	}
+
+	// Conserve le nombre d'animes par page.
+	params.Set("per_page", strconv.Itoa(d.PerPage))
+
+	// Ajoute le numéro de la page demandée.
+	params.Set("page", strconv.Itoa(page))
+
+	// Construit l'URL complète.
+	return d.BasePath + "?" + params.Encode()
 }
 
 // NewHandler crée un nouveau gestionnaire de pages.
@@ -254,6 +279,60 @@ func (h *Handler) Collection(w http.ResponseWriter, r *http.Request) {
 	animesFiltres = FilterByType(animesFiltres, mediaType)
 	animesFiltres = FilterByStatus(animesFiltres, status)
 
+	// Définit les nombres de résultats disponibles par page.
+	perPageOptions := []int{10, 20, 50, 100}
+	perPage := 20
+
+	// Récupère le nombre de résultats demandé.
+	if valeur := r.URL.Query().Get("per_page"); valeur != "" {
+		if nombre, err := strconv.Atoi(valeur); err == nil {
+			for _, option := range perPageOptions {
+				if nombre == option {
+					perPage = nombre
+					break
+				}
+			}
+		}
+	}
+
+	// Récupère le numéro de page demandé.
+	page := 1
+	if valeur := r.URL.Query().Get("page"); valeur != "" {
+		if nombre, err := strconv.Atoi(valeur); err == nil && nombre > 0 {
+			page = nombre
+		}
+	}
+
+	// Calcule le nombre total de résultats et de pages.
+	total := len(animesFiltres)
+	totalPages := (total + perPage - 1) / perPage
+
+	// Évite de demander une page inexistante.
+	if totalPages > 0 && page > totalPages {
+		page = totalPages
+	}
+
+	// Découpe les résultats pour afficher uniquement la page demandée.
+	animesPage, _ := Paginate(animesFiltres, page, perPage)
+
+	// Prépare la liste des numéros de pages.
+	var pages []int
+	for i := 1; i <= totalPages; i++ {
+		pages = append(pages, i)
+	}
+
+	// Prépare les numéros des pages précédente et suivante.
+	prev := 0
+	next := 0
+
+	if page > 1 {
+		prev = page - 1
+	}
+
+	if page < totalPages {
+		next = page + 1
+	}
+
 	// Prépare les données nécessaires au template list.html.
 	dataListe := ListData{
 		BasePath:       "/anime",
@@ -263,16 +342,18 @@ func (h *Handler) Collection(w http.ResponseWriter, r *http.Request) {
 		MediaType:      mediaType,
 		Statuses:       statutsDisponibles,
 		Status:         status,
-		PerPageOptions: []int{10, 20, 50, 100},
-		PerPage:        20,
+		PerPageOptions: perPageOptions,
+		PerPage:        perPage,
 		ResetURL:       "/anime",
-		Total:          len(animesFiltres),
-		TotalPages:     1,
-		Page:           1,
-		Items:          animesFiltres,
+		Total:          total,
+		TotalPages:     totalPages,
+		Page:           page,
+		Items:          animesPage,
 		Favorites:      h.favoritesSnapshot(),
 		CurrentURL:     r.URL.RequestURI(),
-		Pages:          []int{1},
+		Prev:           prev,
+		Next:           next,
+		Pages:          pages,
 	}
 
 	// Prépare les données générales de la page.
