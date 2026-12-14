@@ -28,6 +28,6 @@ func main() {
 	mux := http.NewServeMux()
 	h.RegisterRoutes(mux)
 
-	log.Println("DataDex démarré sur http://localhost:8080")
+	log.Println("DataDex start sur http://localhost:8080")
 	log.Fatal(http.ListenAndServe(":8080", mux))
 }
