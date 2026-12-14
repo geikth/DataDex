@@ -120,6 +120,37 @@ func (c *Client) Ranking() ([]Anime, error) {
 	return animes, nil
 }
 
+// Season récupère les animes d'une saison (winter, spring, summer ou fall),
+// triés par note décroissante.
+func (c *Client) Season(year int, season string) ([]Anime, error) {
+
+	// Construit l'URL pour récupérer les 100 meilleurs animes de la saison.
+	url := fmt.Sprintf(
+		"%s/anime/season/%d/%s?sort=anime_score&limit=100&fields=main_picture,alternative_titles,start_date,synopsis,mean,rank,popularity,media_type,status,num_episodes,source,rating,genres,studios",
+		baseURL,
+		year,
+		season,
+	)
+
+	// Prépare la structure qui recevra la réponse JSON.
+	var response listResponse
+
+	// Effectue la requête vers MyAnimeList.
+	if err := c.request(url, &response); err != nil {
+		return nil, err
+	}
+
+	// Prépare une liste pour stocker les animes.
+	animes := make([]Anime, 0, len(response.Data))
+
+	// Parcourt les résultats reçus.
+	for _, element := range response.Data {
+		animes = append(animes, element.Node)
+	}
+
+	return animes, nil
+}
+
 // APIError représente une erreur retournée par MyAnimeList.
 type APIError struct {
 	StatusCode int

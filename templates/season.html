@@ -1,0 +1,51 @@
+{{define "content"}}
+{{$d := .Data}}
+<h1>Saison : {{$d.SeasonLabel}} {{$d.Year}}</h1>
+
+<form class="filters" method="get" action="/season">
+  <label>Saison
+    <select name="season">
+      {{range $d.Seasons}}<option value="{{.Value}}" {{if eq .Value $d.Season}}selected{{end}}>{{.Label}}</option>{{end}}
+    </select>
+  </label>
+
+  <label>Année
+    <input type="number" name="year" value="{{$d.Year}}" min="1960" max="{{$d.MaxYear}}">
+  </label>
+
+  <button class="btn small" type="submit">Afficher</button>
+</form>
+
+<p class="muted">{{$d.Total}} anime, classés par note</p>
+
+{{if $d.Items}}
+<div class="grid">
+  {{range $d.Items}}
+  <article class="card">
+    <a href="/anime/{{.ID}}">
+      {{if .MainPicture.Medium}}<img src="{{.MainPicture.Medium}}" alt="Affiche de {{.Title}}" loading="lazy">{{end}}
+    </a>
+    <div class="card-body">
+      <h3><a href="/anime/{{.ID}}">{{.Title}}</a></h3>
+      <p class="muted">{{upper .MediaType}} · {{if .Mean}}★ {{printf "%.2f" .Mean}}{{else}}N/A{{end}}</p>
+      {{if index $d.Favorites .ID}}
+      <form method="post" action="/favorites/remove">
+        <input type="hidden" name="id" value="{{.ID}}">
+        <input type="hidden" name="next" value="{{$d.CurrentURL}}">
+        <button class="btn small danger" type="submit">Retirer des fav</button>
+      </form>
+      {{else}}
+      <form method="post" action="/favorites/add">
+        <input type="hidden" name="id" value="{{.ID}}">
+        <input type="hidden" name="next" value="{{$d.CurrentURL}}">
+        <button class="btn small" type="submit">♥ Ajouter aux fav</button>
+      </form>
+      {{end}}
+    </div>
+  </article>
+  {{end}}
+</div>
+{{else}}
+<p class="empty">Aucun anime pour cette saison</p>
+{{end}}
+{{end}}

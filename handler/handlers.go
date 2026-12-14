@@ -153,6 +153,7 @@ func (h *Handler) LoadTemplates() error {
 		"favorites",
 		"error",
 		"search",
+		"season",
 	}
 
 	// Charge chaque page indépendamment.
@@ -435,6 +436,7 @@ func (h *Handler) RegisterRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /search", h.Search)
 	mux.HandleFunc("GET /anime/{id}", h.Details)
 	mux.HandleFunc("GET /favorites", h.Favorites)
+	mux.HandleFunc("GET /season", h.Season)
 
 	// Routes pour gérer les favoris.
 	mux.HandleFunc("POST /favorites/add", h.AddFavorite)
