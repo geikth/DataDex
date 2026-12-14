@@ -12,7 +12,7 @@ import (
 func main() {
 	clientID := os.Getenv("MAL_CLIENT_ID")
 	if clientID == "" {
-		log.Fatal("variable d'environnement MAL_CLIENT_ID manquante")
+		log.Fatal("variable MAL_CLIENT_ID manquante")
 	}
 
 	client, err := api.NewClient(clientID)
